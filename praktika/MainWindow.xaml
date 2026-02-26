@@ -1,0 +1,84 @@
+﻿<Window x:Class="praktika.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ООО Посуда - Каталог товаров" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Grid Grid.Row="0" >
+            <Image Source="/praktika;component/Resources/logo.png" Height="40" HorizontalAlignment="Left" Margin="10"/>
+            <TextBlock x:Name="LblUserFio" Text="Гость" 
+                       VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10"
+                       FontSize="14"/>
+            <Button Content="Выход" 
+                    HorizontalAlignment="Center" Margin="0,22,0,0" 
+                    VerticalAlignment="Top"
+                    Click="BtnLogout_Click"
+                    Background="Green"
+                    Foreground="White"
+                    Padding="10,5"/>
+        </Grid>
+
+        <!-- Панель управления -->
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="TbSearch" 
+                     TextChanged="TbSearch_TextChanged"
+                     Margin="5"/>
+
+            <ComboBox x:Name="CbManufacturer" Grid.Column="1" Margin="5"
+                      SelectionChanged="CbManufacturer_SelectionChanged"/>
+
+            <ComboBox x:Name="CbSort" Grid.Column="2" Margin="5"
+                      SelectionChanged="CbSort_SelectionChanged">
+                <ComboBoxItem Content="По цене (возр.)" IsSelected="True"/>
+                <ComboBoxItem Content="По цене (убыв.)"/>
+            </ComboBox>
+
+            <Button x:Name="BtnAddProduct" Grid.Column="3" Content="Добавить товар" 
+                    Margin="5"
+                    Click="BtnAddProduct_Click" 
+                    Visibility="Collapsed"
+                    Background="Green"
+                    Foreground="White"
+                    Padding="10,5"/>
+        </Grid>
+
+        <!-- Таблица товаров (DataGrid) -->
+        <DataGrid x:Name="DataGridProducts" 
+                  Grid.Row="2" 
+                  Margin="10"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Наименование" Binding="{Binding IdNameNavigation.Name1}" Width="200"/>
+                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                <DataGridTextColumn Header="Производитель" Binding="{Binding IdManufacturerNavigation.Name}" Width="150"/>
+                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:C}}" Width="100"/>
+                <DataGridTextColumn Header="На складе" Binding="{Binding Count}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Счетчик -->
+        <TextBlock x:Name="LblCount" Grid.Row="3" 
+                   HorizontalAlignment="Right" 
+                   Margin="10"
+                   FontSize="12"/>
+    </Grid>
+</Window>
