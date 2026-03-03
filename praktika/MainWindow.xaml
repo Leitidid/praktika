@@ -14,49 +14,59 @@
         </Grid.RowDefinitions>
 
         <!-- Шапка -->
-        <Grid Grid.Row="0" >
-            <Image Source="/praktika;component/Resources/logo.png" Height="40" HorizontalAlignment="Left" Margin="10"/>
+        <Grid Grid.Row="0" Background="LightGreen">
             <TextBlock x:Name="LblUserFio" Text="Гость" 
                        VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10"
                        FontSize="14"/>
             <Button Content="Выход" 
-                    HorizontalAlignment="Center" Margin="0,22,0,0" 
-                    VerticalAlignment="Top"
+                    HorizontalAlignment="Left" Margin="633,0,0,0" 
+                    VerticalAlignment="Center"
                     Click="BtnLogout_Click"
                     Background="Green"
                     Foreground="White"
-                    Padding="10,5"/>
+                    Padding="10,5" RenderTransformOrigin="-1.266,0.358"/>
         </Grid>
 
-        <!-- Панель управления -->
-        <Grid Grid.Row="1" Margin="10">
+        <!-- Панель управления с кнопками -->
+        <Grid Grid.Row="1" Margin="-33,10,10,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition Width="200"/>
-                <ColumnDefinition Width="200"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
 
-            <TextBox x:Name="TbSearch" 
-                     TextChanged="TbSearch_TextChanged"
-                     Margin="5"/>
+            <!-- Кнопки управления -->
+            <Button x:Name="BtnAdd" Content="Добавить" 
+                    Margin="29,2,419,8"
+                    Click="BtnAdd_Click"
+                    Background="Green"
+                    Foreground="White"
+                    Padding="10,5" Grid.ColumnSpan="3"
+                   />
 
-            <ComboBox x:Name="CbManufacturer" Grid.Column="1" Margin="5"
+            <Button x:Name="BtnEdit" Content="Редактировать" Grid.Column="1"
+                    Margin="118,2,296,8"
+                    Click="BtnEdit_Click"
+                    Background="Green"
+                    Foreground="White"
+                    Padding="10,5" Grid.ColumnSpan="2"
+                   />
+
+            <!-- Поиск и фильтры -->
+            <TextBox x:Name="TbSearch" Grid.Column="2"
+                     TextChanged="TbSearch_TextChanged"
+                     Margin="247,5,33,5"/>
+
+            <ComboBox x:Name="CbManufacturer" Grid.Column="3" Margin="5"
                       SelectionChanged="CbManufacturer_SelectionChanged"/>
 
-            <ComboBox x:Name="CbSort" Grid.Column="2" Margin="5"
+            <ComboBox x:Name="CbSort" Grid.Column="4" Margin="5"
                       SelectionChanged="CbSort_SelectionChanged">
                 <ComboBoxItem Content="По цене (возр.)" IsSelected="True"/>
                 <ComboBoxItem Content="По цене (убыв.)"/>
             </ComboBox>
-
-            <Button x:Name="BtnAddProduct" Grid.Column="3" Content="Добавить товар" 
-                    Margin="5"
-                    Click="BtnAddProduct_Click" 
-                    Visibility="Collapsed"
-                    Background="Green"
-                    Foreground="White"
-                    Padding="10,5"/>
         </Grid>
 
         <!-- Таблица товаров (DataGrid) -->
@@ -65,13 +75,14 @@
                   Margin="10"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
-                  SelectionMode="Single">
+                  SelectionMode="Single"
+                  CanUserAddRows="False">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Наименование" Binding="{Binding IdNameNavigation.Name1}" Width="200"/>
+                <DataGridTextColumn Header="Наименование" Binding="{Binding IdNameNavigation.Name1}" Width="150"/>
                 <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
-                <DataGridTextColumn Header="Производитель" Binding="{Binding IdManufacturerNavigation.Name}" Width="150"/>
+                <DataGridTextColumn Header="Производитель" Binding="{Binding IdManufacturerNavigation.Name}" Width="120"/>
                 <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:C}}" Width="100"/>
-                <DataGridTextColumn Header="На складе" Binding="{Binding Count}" Width="100"/>
+                <DataGridTextColumn Header="На складе" Binding="{Binding Count}" Width="80"/>
             </DataGrid.Columns>
         </DataGrid>
 

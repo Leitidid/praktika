@@ -14,79 +14,110 @@ namespace praktika.Windows
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Инициализируем сразу, чтобы не было null
         private List<Product> _allProducts = new List<Product>();
-        private Dishes1Context _context = new Dishes1Context();
+        private Dishes1Context? _context;
 
         public MainWindow()
         {
             InitializeComponent();
+            // Создаём контекст только после инициализации компонентов
+            _context = new Dishes1Context();
         }
-
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Отображение ФИО
-            if (GlobalData.CurrentUser != null && GlobalData.CurrentUser.Id != 0)
-                LblUserFio.Text = GlobalData.CurrentUser.Fio ?? "Гость";
-            else
-                LblUserFio.Text = "Гость";
+            try
+            {
+                // Отображение ФИО (с защитой от null)
+                if (GlobalData.CurrentUser != null && GlobalData.CurrentUser.Id != 0)
+                    LblUserFio.Text = GlobalData.CurrentUser.Fio ?? "Гость";
+                else
+                    LblUserFio.Text = "Гость";
 
-            // Загрузка товаров
-            LoadProductsFromDatabase();
+                // Загрузка товаров
+                LoadProductsFromDatabase();
 
-            // Заполнение фильтра производителей
-            LoadManufacturers();
+                // Заполнение фильтра производителей
+                LoadManufacturers();
 
-            // Права доступа
-            if (GlobalData.CurrentUser?.IdRoleNavigation?.Role1 == "Admin")
-                BtnAddProduct.Visibility = Visibility.Visible;
+                // Права доступа (с защитой от null)
+                if (GlobalData.CurrentUser?.IdRoleNavigation?.Role1 == "Admin")
+                {
+                    BtnAdd.Visibility = Visibility.Visible;
+                    BtnEdit.Visibility = Visibility.Visible;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при загрузке окна: {ex.Message}\n{ex.InnerException?.Message}",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
-        //private void LoadProducts(List<Product> products)
-        //{
-        //    DataGridProducts.ItemsSource = products;
-        //    LblCount.Text = $"{products.Count} из {_allProducts.Count}";
-        //}
-
-
-
+        /// <summary>
+        /// Загрузка товаров из базы данных
+        /// </summary>
         private void LoadProductsFromDatabase()
         {
-            _allProducts = _context.Products
-                .Include(p => p.IdManufacturerNavigation)
-                .Include(p => p.IdNameNavigation)
-                .Include(p => p.IdTypeNavigation)
-                .ToList();
+            try
+            {
+                if (_context == null) return;
 
-            LoadProducts(_allProducts);
+                _allProducts = _context.Products
+                    .Include(p => p.IdManufacturerNavigation)
+                    .Include(p => p.IdNameNavigation)
+                    .Include(p => p.IdTypeNavigation)
+                    .ToList();
+
+                LoadProducts(_allProducts);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки товаров: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                _allProducts = new List<Product>(); // На всякий случай
+            }
         }
 
- 
+        
         private void LoadManufacturers()
         {
-            var manufacturers = _context.Manufacturers
-                .Select(m => m.Name)
-                .Distinct()
-                .ToList();
-            manufacturers.Insert(0, "Все производители");
-            CbManufacturer.ItemsSource = manufacturers;
-            CbManufacturer.SelectedIndex = 0;
+            try
+            {
+                if (_context == null) return;
+
+                var manufacturers = _context.Manufacturers
+                    .Select(m => m.Name)
+                    .Distinct()
+                    .ToList();
+                manufacturers.Insert(0, "Все производители");
+                CbManufacturer.ItemsSource = manufacturers;
+                CbManufacturer.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка загрузки производителей: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
-
-
-        private void LoadProducts(List<Product> products)
+        
+        private void LoadProducts(List<Product>? products)
         {
+         
             if (products == null)
                 products = new List<Product>();
 
-            if (DataGridProducts != null)  // Было LvProducts
-                DataGridProducts.ItemsSource = products;  // Было LvProducts
+            
+            if (DataGridProducts != null)
+                DataGridProducts.ItemsSource = products;
 
-            if (LblCount != null && _allProducts != null)
-                LblCount.Text = $"{products.Count} из {_allProducts.Count}";
-            else if (LblCount != null)
-                LblCount.Text = $"{products.Count} из 0";
+            if (LblCount != null)
+            {
+                int totalCount = _allProducts?.Count ?? 0;
+                LblCount.Text = $"{products.Count} из {totalCount}";
+            }
         }
 
         private void TbSearch_TextChanged(object sender, TextChangedEventArgs e)
@@ -104,17 +135,15 @@ namespace praktika.Windows
             ApplyFilters();
         }
 
-        /// <summary>
-        /// Применение фильтров и сортировки (Real-time)
-        /// </summary>
+      
         private void ApplyFilters()
         {
+          
             if (_allProducts == null) return;
 
             var query = _allProducts.AsQueryable();
 
-            // Поиск по названию и описанию
-            string search = TbSearch.Text.ToLower();
+            string search = TbSearch?.Text?.ToLower() ?? "";
             if (!string.IsNullOrEmpty(search))
             {
                 query = query.Where(p =>
@@ -122,18 +151,18 @@ namespace praktika.Windows
                     (p.Description != null && p.Description.ToLower().Contains(search)));
             }
 
-            // Фильтр по производителю
-            if (CbManufacturer.SelectedIndex > 0)
+         
+            if (CbManufacturer?.SelectedIndex > 0)
             {
-                string selectedManuf = CbManufacturer.SelectedItem?.ToString();
+                string? selectedManuf = CbManufacturer.SelectedItem?.ToString();
                 if (!string.IsNullOrEmpty(selectedManuf))
                     query = query.Where(p => p.IdManufacturerNavigation != null && p.IdManufacturerNavigation.Name == selectedManuf);
             }
 
             // Сортировка по цене
-            if (CbSort.SelectedIndex == 0)
+            if (CbSort?.SelectedIndex == 0)
                 query = query.OrderBy(p => p.Price);
-            else if (CbSort.SelectedIndex == 1)
+            else if (CbSort?.SelectedIndex == 1)
                 query = query.OrderByDescending(p => p.Price);
 
             LoadProducts(query.ToList());
@@ -145,9 +174,32 @@ namespace praktika.Windows
             this.Close();
         }
 
-        private void BtnAddProduct_Click(object sender, RoutedEventArgs e)
+        private void BtnAdd_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Окно добавления товара будет реализовано на следующем этапе.");
+            var editWindow = new ProductEditWindow(null);
+            if (editWindow.ShowDialog() == true)
+            {
+                LoadProductsFromDatabase();
+                LoadManufacturers();
+            }
+        }
+
+        private void BtnEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataGridProducts?.SelectedItem is Product selectedProduct)
+            {
+                var editWindow = new ProductEditWindow(selectedProduct);
+                if (editWindow.ShowDialog() == true)
+                {
+                    LoadProductsFromDatabase();
+                    LoadManufacturers();
+                }
+            }
+            else
+            {
+                MessageBox.Show("Выберите товар для редактирования", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
     }
 }
